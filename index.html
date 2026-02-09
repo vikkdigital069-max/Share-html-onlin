@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Share HTML Online</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Segoe UI,sans-serif}
+html,body{
+    width:100%;
+    height:100%;
+    overflow:hidden;
+    background:#000;
+    color:#fff;
+    user-select:none;
+    touch-action:manipulation;
+}
+
+/* BACKGROUND VIDEO */
+video.bg{
+    position:fixed;
+    inset:0;
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    z-index:-2;
+}
+.overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.75);
+    z-index:-1;
+}
+
+/* CENTER */
+.container{
+    width:100%;
+    height:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:16px;
+}
+
+/* CARD */
+.card{
+    width:100%;
+    max-width:900px;
+    background:rgba(20,20,20,.8);
+    backdrop-filter:blur(16px);
+    border-radius:26px;
+    padding:30px 25px 25px;
+    text-align:center;
+    box-shadow:0 40px 90px rgba(0,0,0,.9);
+}
+
+/* LOGO TENGAH */
+.logo-wrap{
+    width:100px;
+    height:100px;
+    margin:-80px auto 15px;
+    border-radius:50%;
+    background:#000;
+    padding:6px;
+    box-shadow:0 0 0 4px rgba(255,255,255,.2);
+}
+.logo-wrap img{
+    width:100%;
+    height:100%;
+    border-radius:50%;
+    object-fit:cover;
+}
+
+h2{margin-bottom:18px}
+
+/* UPLOAD */
+.file-box{
+    background:#0f0f0f;
+    border:2px dashed rgba(255,255,255,.3);
+    padding:22px;
+    border-radius:16px;
+    cursor:pointer;
+}
+.file-box input{display:none}
+.file-name{
+    margin-top:10px;
+    font-size:13px;
+    opacity:.75;
+}
+
+/* CONTROLS */
+.controls{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-top:15px;
+}
+.controls input,
+.controls button{
+    padding:12px;
+    border-radius:12px;
+    border:none;
+    outline:none;
+}
+.controls input{
+    flex:1;
+    background:#111;
+    color:#fff;
+}
+.controls button{
+    background:linear-gradient(135deg,#00f2fe,#4facfe);
+    font-weight:bold;
+    cursor:pointer;
+}
+
+/* PRESET */
+.preset button{
+    background:#1a1a1a;
+    color:#fff;
+}
+
+/* SHARE */
+.share-buttons{
+    display:none;
+    gap:10px;
+    margin-top:15px;
+}
+.share-buttons button{
+    flex:1;
+    padding:12px;
+    border-radius:12px;
+    border:none;
+    font-weight:bold;
+    cursor:pointer;
+}
+.copy{background:#2ecc71;color:#000}
+.wa{background:#25D366;color:#000}
+
+/* INFO */
+.shortlink{
+    margin-top:12px;
+    background:#111;
+    padding:10px;
+    border-radius:12px;
+    font-size:13px;
+    word-break:break-all;
+    display:none;
+}
+.timer{
+    margin-top:8px;
+    font-size:14px;
+}
+
+/* PREVIEW */
+.preview{
+    margin-top:20px;
+    height:300px;
+    border-radius:16px;
+    overflow:hidden;
+    border:1px solid rgba(255,255,255,.2);
+    display:none;
+}
+.preview iframe{
+    width:100%;
+    height:100%;
+    border:none;
+    background:#fff;
+}
+
+.footer{
+    margin-top:14px;
+    font-size:12px;
+    opacity:.6;
+}
+</style>
+</head>
+
+<body>
+
+<video class="bg" autoplay muted loop playsinline>
+    <source src="bg.mp4" type="video/mp4">
+</video>
+<div class="overlay"></div>
+
+<div class="container">
+<div class="card">
+
+    <div class="logo-wrap">
+        <img src="logo.jpg">
+    </div>
+
+    <h2>Share HTML Online</h2>
+
+    <!-- UPLOAD HTML -->
+    <label class="file-box">
+        📂 Upload File HTML
+        <input type="file" id="htmlFile" accept=".html">
+        <div class="file-name" id="fileName">Belum ada file</div>
+    </label>
+
+    <!-- WAKTU -->
+    <div class="controls">
+        <input type="number" id="hour" placeholder="Jam">
+        <input type="number" id="minute" placeholder="Menit">
+        <input type="number" id="second" placeholder="Detik">
+        <button onclick="shareHTML()">Buat Link</button>
+    </div>
+
+    <!-- PRESET -->
+    <div class="controls preset">
+        <button onclick="preset(300)">5 Menit</button>
+        <button onclick="preset(1800)">30 Menit</button>
+        <button onclick="preset(3600)">1 Jam</button>
+    </div>
+
+    <!-- SHARE -->
+    <div class="share-buttons" id="shareBtns">
+        <button class="copy" onclick="copyLink()">📋 Copy</button>
+        <button class="wa" onclick="shareWA()">📲 WhatsApp</button>
+    </div>
+
+    <div class="shortlink" id="shortLink"></div>
+    <div class="timer" id="timerText"></div>
+
+    <!-- PREVIEW -->
+    <div class="preview" id="previewBox">
+        <iframe id="previewFrame"></iframe>
+    </div>
+
+    <div class="footer">© 2026 Share HTML Online</div>
+
+</div>
+</div>
+
+<script>
+/* FULLSCREEN OTOMATIS */
+function goFull(){
+    if(document.documentElement.requestFullscreen){
+        document.documentElement.requestFullscreen();
+    }
+}
+document.addEventListener("click",goFull,{once:true});
+
+/* ANTI ZOOM */
+document.addEventListener('gesturestart',e=>e.preventDefault());
+document.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
+
+/* LOGIC */
+let htmlContent="",shareURL="",timer;
+
+htmlFile.onchange=()=>{
+    const f=htmlFile.files[0];
+    if(!f || !f.name.endsWith(".html")){
+        alert("Hanya file HTML!");
+        return;
+    }
+    fileName.innerText=f.name;
+    const r=new FileReader();
+    r.onload=e=>htmlContent=e.target.result;
+    r.readAsText(f);
+};
+
+function preset(t){
+    hour.value=Math.floor(t/3600);
+    minute.value=Math.floor((t%3600)/60);
+    second.value=t%60;
+}
+
+function shareHTML(){
+    const total=(+hour.value||0)*3600+(+minute.value||0)*60+(+second.value||0);
+    if(!htmlContent||total<=0){
+        alert("Upload HTML & atur waktu!");
+        return;
+    }
+
+    const code=Math.random().toString(36).substring(2,8);
+    const data=btoa(unescape(encodeURIComponent(htmlContent)));
+
+    shareURL=location.origin+location.pathname+`#${code}`;
+    localStorage.setItem(code,JSON.stringify({data,t:total}));
+
+    history.replaceState(null,"",shareURL);
+
+    previewFrame.srcdoc=htmlContent;
+    previewBox.style.display="block";
+    shareBtns.style.display="flex";
+    shortLink.style.display="block";
+    shortLink.innerText="Short Link: "+shareURL;
+
+    startTimer(total);
+}
+
+function startTimer(t){
+    clearInterval(timer);
+    timer=setInterval(()=>{
+        let h=Math.floor(t/3600),
+            m=Math.floor((t%3600)/60),
+            s=t%60;
+        timerText.innerText=`⏳ ${h}j ${m}m ${s}d`;
+        if(t<=0){
+            clearInterval(timer);
+            previewFrame.srcdoc="<h2 style='text-align:center;margin-top:40px'>WAKTU HABIS</h2>";
+        }
+        t--;
+    },1000);
+}
+
+function copyLink(){
+    navigator.clipboard.writeText(shareURL);
+    alert("Link disalin");
+}
+function shareWA(){
+    window.open("https://wa.me/?text="+encodeURIComponent(shareURL));
+}
+
+/* LOAD DARI SHORT LINK */
+window.onload=()=>{
+    if(location.hash){
+        const key=location.hash.replace("#","");
+        const raw=localStorage.getItem(key);
+        if(raw){
+            const o=JSON.parse(raw);
+            htmlContent=decodeURIComponent(escape(atob(o.data)));
+            previewFrame.srcdoc=htmlContent;
+            previewBox.style.display="block";
+            startTimer(o.t);
+        }
+    }
+};
+</script>
+
+</body>
+</html>
